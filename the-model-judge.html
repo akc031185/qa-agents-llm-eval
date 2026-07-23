@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Model Judge — Agent 20</title>
+<style>
+/* ============================================================================
+   Field Guide to a Workforce of Software Agents — "Playful / Friendly" system.
+   One shared stylesheet for index.html, agents/*.html, and deck.html.
+   Section color system: add s1..s8 to a section (or body) to set --ac/--deep/--tint.
+   ========================================================================== */
+:root{
+  --bg:#FFF8EE;            /* warm cream */
+  --ink:#3B3532;           /* warm charcoal */
+  --ink-soft:#6E6660;      /* secondary text */
+  --card:#FFFFFF;
+  --line:#F0E6D8;
+
+  --r-lg:28px; --r-md:20px; --r-pill:999px;
+
+  --shadow-1:0 1px 2px rgba(59,45,30,.05), 0 6px 18px rgba(59,45,30,.07);
+  --shadow-2:0 2px 4px rgba(59,45,30,.06), 0 14px 34px rgba(59,45,30,.12);
+
+  --font:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Nunito","Quicksand",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+
+  /* default accent (marigold) — overridden by .s1..s8 */
+  --ac:#FFB020; --deep:#9E6800; --tint:#FFF3D9;
+  --mint:#2EC4A0; --mint-deep:#0E7D69; --mint-tint:#DDF6EF;
+  --peri:#6C7BFF; --peri-deep:#4350C9; --peri-tint:#E9ECFF;
+}
+/* Section color system — one hue per kind of work */
+.s1{--ac:#FF6B6B;--deep:#C93F3F;--tint:#FFECE7}   /* coral      — finding & reporting */
+.s2{--ac:#FFB020;--deep:#9E6800;--tint:#FFF3D9}   /* marigold   — deciding what to test */
+.s3{--ac:#6C7BFF;--deep:#4350C9;--tint:#E9ECFF}   /* periwinkle — tracker */
+.s4{--ac:#2EC4A0;--deep:#0E7D69;--tint:#DDF6EF}   /* mint       — screens */
+.s5{--ac:#FF7BAC;--deep:#C43A6F;--tint:#FFE8F1}   /* bubblegum  — grading AI */
+.s6{--ac:#3FB4E8;--deep:#1774A6;--tint:#E0F3FC}   /* sky        — investigating */
+.s7{--ac:#FF8A3D;--deep:#BE5410;--tint:#FFEDDE}   /* tangerine  — reports */
+.s8{--ac:#9B6BF2;--deep:#6C3BC7;--tint:#EFE8FE}   /* violet     — reusable toolkit */
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+img,svg{max-width:100%;height:auto;}
+a{color:inherit;}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px;}
+.wrap--article{max-width:920px;}
+:focus-visible{outline:3px solid #6C7BFF;outline-offset:3px;border-radius:8px;}
+.muted{color:var(--ink-soft);}
+
+/* inline doc links to external docs */
+a.doclink{color:var(--deep);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:2px;text-decoration-color:var(--ac);}
+a.doclink:hover{text-decoration-color:var(--deep);}
+a.doclink::after{content:" ↗";font-size:.8em;font-weight:700;}
+
+/* typography */
+.display{font-weight:800;letter-spacing:-.025em;line-height:1.12;overflow-wrap:break-word;}
+h1.display{font-size:clamp(2.05rem,5vw,3.3rem);letter-spacing:-.03em;line-height:1.06;}
+h2.display{font-size:clamp(1.45rem,2.8vw,2rem);}
+.eyebrow{display:inline-block;font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;background:#FFE9C7;color:#9E6800;padding:7px 16px;border-radius:var(--r-pill);}
+.lead{font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--ink-soft);max-width:60ch;font-weight:600;}
+
+/* ---------- Masthead ---------- */
+.masthead{position:sticky;top:0;z-index:50;background:rgba(255,248,238,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);}
+.masthead__inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding-top:14px;padding-bottom:14px;}
+.masthead__title{display:flex;align-items:center;gap:10px;min-width:0;font-weight:800;font-size:1rem;letter-spacing:-.01em;}
+.masthead__title b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:#FFB020;color:#fff;font-size:.95rem;transform:rotate(-4deg);}
+.masthead__nav{display:flex;gap:8px;}
+.masthead__nav a{text-decoration:none;font-weight:700;font-size:.9rem;padding:8px 16px;border-radius:var(--r-pill);color:var(--ink-soft);transition:background .18s,color .18s;}
+.masthead__nav a:hover{background:#FFECD9;color:var(--ink);}
+.masthead__nav a:first-child{background:var(--ink);color:#FFF8EE;}
+
+/* ---------- Hero (index) ---------- */
+.hero{position:relative;padding:72px 0 56px;overflow:hidden;}
+.hero__blobs{position:absolute;inset:0;pointer-events:none;z-index:0;}
+.hero__blobs svg{position:absolute;}
+.hero .wrap{position:relative;z-index:1;}
+.hero h1.display{max-width:17ch;margin:22px 0 20px;}
+.hero__crew{margin:34px 0 6px;}
+.hero__crew svg{display:block;width:min(520px,100%);}
+.hero__meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:30px;}
+.stat{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-1);padding:18px 26px 16px;min-width:168px;flex:0 1 auto;}
+.stat .num{font-size:2.3rem;font-weight:800;letter-spacing:-.03em;line-height:1;}
+.stat .lbl{font-size:.85rem;font-weight:700;color:var(--ink-soft);margin-top:6px;}
+.stat--a .num{color:#FF6B6B;} .stat--b .num{color:#2EC4A0;} .stat--c .num{color:#6C7BFF;}
+
+/* ---------- Primer ---------- */
+.primer{padding:26px 0 10px;}
+.primer__grid{display:grid;grid-template-columns:1.35fr 1fr;gap:28px;align-items:center;background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-1);padding:clamp(26px,4vw,48px);}
+.primer h2.display{font-size:clamp(1.6rem,3vw,2.3rem);margin:14px 0 14px;}
+.primer p{color:var(--ink-soft);font-weight:600;}
+.primer .eyebrow{background:#E9ECFF;color:#4350C9;}
+.primer__figure{position:relative;background:#FFF3D9;border-radius:26px;padding:28px;font-size:clamp(1.1rem,1.8vw,1.35rem);font-weight:800;letter-spacing:-.01em;line-height:1.35;color:#7A5200;}
+.primer__figure::after{content:"";position:absolute;left:38px;bottom:-14px;width:26px;height:26px;background:#FFF3D9;border-radius:50%;}
+.primer__figure::before{content:"";position:absolute;left:26px;bottom:-30px;width:13px;height:13px;background:#FFF3D9;border-radius:50%;}
+
+/* ---------- Sections + roster (index) ---------- */
+.section{padding:58px 0 8px;scroll-margin-top:80px;}
+.section__head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+.section__no{display:inline-flex;align-items:center;justify-content:center;background:var(--ac);color:#FFFDF8;font-weight:800;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;padding:9px 18px;border-radius:var(--r-pill);}
+.section__head h2.display{font-size:clamp(1.55rem,3vw,2.25rem);}
+.section__desc{color:var(--ink-soft);font-weight:600;max-width:66ch;margin:14px 0 26px;font-size:1.02rem;}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:18px;}
+.rcard{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:var(--r-md);border:2px solid transparent;box-shadow:var(--shadow-1);padding:22px 22px 20px;text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s;}
+.rcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-2);border-color:var(--ac);}
+.rcard__no{align-self:flex-start;background:var(--tint);color:var(--deep);font-weight:800;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;padding:5px 12px;border-radius:var(--r-pill);}
+.rcard__name{font-weight:800;font-size:1.16rem;letter-spacing:-.015em;line-height:1.22;}
+.rcard__one{color:var(--ink-soft);font-weight:600;font-size:.92rem;flex:1;}
+.rcard__actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px;padding-top:14px;border-top:1.5px solid color-mix(in srgb, var(--ac) 20%, transparent);}
+.rcard__code{display:inline-flex;align-items:center;gap:6px;font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:.78rem;color:var(--deep);background:var(--tint);padding:6px 12px;border-radius:var(--r-pill);text-decoration:none;transition:background .16s,color .16s;}
+.rcard__code:hover{background:var(--ac);color:#FFFDF8;}
+.rcard--toolkit .rcard__code{background:var(--card);}
+.rcard--toolkit .rcard__code:hover{background:var(--ac);color:#FFFDF8;}
+.rcard__tag{font-weight:800;font-size:.85rem;color:var(--deep);text-decoration:none;transition:transform .18s;}
+.rcard:hover .rcard__tag{transform:translateX(4px);}
+.rcard--toolkit{background:var(--tint);border:2px dashed var(--ac);}
+.rcard--toolkit:hover{border-style:solid;}
+.rcard--toolkit .rcard__no{background:var(--card);}
+.rcard--toolkit::after{content:"Reusable ✦";position:absolute;top:18px;right:18px;background:var(--ac);color:#FFFDF8;font-weight:800;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:var(--r-pill);}
+
+/* ---------- Agent page (plate) ---------- */
+.plate-shell main.wrap{padding-top:8px;}
+.plate__top{display:flex;gap:28px;align-items:flex-start;padding:46px 0 8px;}
+.plate__no{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:112px;height:112px;border-radius:32px;background:var(--ac);color:#FFFDF8;box-shadow:0 10px 26px color-mix(in srgb,var(--ac) 42%,transparent);transform:rotate(-3deg);font-size:2.6rem;font-weight:800;letter-spacing:-.03em;line-height:1;}
+.plate__no small{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;}
+.plate__title{flex:1 1 auto;min-width:0;}
+.plate__cat{margin-bottom:10px;}
+.chip{display:inline-block;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:var(--tint);color:var(--deep);padding:7px 16px;border-radius:var(--r-pill);}
+.plate__title h1{font-weight:800;font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.025em;line-height:1.06;margin:0 0 12px;}
+.kicker{display:inline-block;margin-top:16px;font-family:var(--mono);font-size:.8rem;font-weight:600;background:var(--card);color:var(--ink-soft);border:1.5px solid var(--line);padding:6px 14px;border-radius:var(--r-pill);}
+.plate p{color:var(--ink-soft);font-weight:600;max-width:72ch;margin:14px 0;}
+.plate h2.display{font-size:clamp(1.45rem,2.6vw,2rem);margin:56px 0 16px;position:relative;}
+.plate h2.display::after{content:"";display:block;width:52px;height:7px;margin-top:8px;background:var(--ac);border-radius:var(--r-pill);}
+.plate h3.display{font-size:clamp(1.12rem,2vw,1.35rem);margin:30px 0 12px;}
+
+/* before / after */
+.beforeafter{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:stretch;margin:8px 0 20px;}
+.ba{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-1);padding:22px 24px;}
+.ba--after{background:var(--tint);}
+.ba__label{display:inline-block;font-weight:800;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;padding:5px 12px;border-radius:var(--r-pill);margin-bottom:12px;background:#F3EDE3;color:var(--ink-soft);}
+.ba--after .ba__label{background:var(--ac);color:#FFFDF8;}
+.ba p{color:var(--ink-soft);font-weight:600;font-size:.95rem;max-width:none;margin:0;}
+.ba--after p{color:#7A5200;}
+.ba__arrow{align-self:center;font-size:1.8rem;font-weight:800;color:var(--ac);}
+
+/* flowchart */
+.flow-lead{color:var(--ink-soft);font-weight:600;margin-bottom:20px;}
+.flow-lead strong{color:var(--deep);}
+.flowchart{display:flex;flex-direction:column;gap:0;margin-bottom:26px;}
+.fc-node{display:flex;align-items:center;gap:18px;width:100%;text-align:left;font-family:var(--font);font-size:1rem;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:var(--r-md);box-shadow:var(--shadow-1);padding:18px 22px;transition:transform .18s,box-shadow .18s,border-color .18s;}
+button.fc-node{cursor:pointer;}
+.fc-node--live:hover{transform:translateY(-4px);box-shadow:var(--shadow-2);border-color:var(--ac);}
+.fc-node__n{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:var(--tint);color:var(--deep);font-weight:800;font-size:.95rem;}
+.fc-node__body{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-width:0;}
+.fc-node__t{font-weight:600;color:var(--ink-soft);font-size:.94rem;line-height:1.45;}
+.fc-node__fn{align-self:flex-start;font-family:var(--mono);font-size:.78rem;font-weight:600;background:var(--tint);color:var(--deep);padding:4px 12px;border-radius:var(--r-pill);}
+.fc-node__peek{flex:0 0 auto;align-self:center;white-space:nowrap;font-weight:800;font-size:.85rem;color:var(--deep);transition:transform .18s;}
+.fc-node--live:hover .fc-node__peek{transform:translateX(4px);}
+.fc-arrow{text-align:center;font-size:1.35rem;font-weight:800;color:var(--ac);padding:6px 0;}
+
+/* code modal */
+.code-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;}
+.code-modal[hidden]{display:none;}
+.code-modal__backdrop{position:absolute;inset:0;background:rgba(59,53,50,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
+.code-modal__panel{position:relative;z-index:1;width:100%;max-width:960px;max-height:min(88vh,760px);overflow:auto;background:var(--card);border-radius:24px;box-shadow:var(--shadow-2);padding:26px 26px 24px;}
+.code-modal__x{position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;background:var(--tint);color:var(--deep);font-size:1rem;font-weight:800;font-family:var(--font);transition:background .18s,transform .18s;}
+.code-modal__x:hover{background:var(--ac);color:#FFFDF8;transform:rotate(90deg);}
+.code-modal__grid{display:flex;flex-direction:column;gap:18px;}
+.code-modal__cap{margin-bottom:10px;padding-right:44px;}
+.code-modal__cap code{display:inline-block;font-family:var(--mono);font-size:.85rem;font-weight:700;background:var(--tint);color:var(--deep);padding:6px 14px;border-radius:var(--r-pill);}
+.code-modal__code{background:#38322F;color:#FFF3D9;border-radius:18px;padding:18px 20px;overflow:auto;max-height:56vh;font-family:var(--mono);font-size:.8rem;line-height:1.6;}
+.code-modal__code code{font-family:inherit;white-space:pre;}
+.code-modal__explain{background:var(--tint);border-radius:16px;padding:18px 20px;}
+.code-modal__explain h4{font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--deep);margin-bottom:8px;}
+.code-modal__explain p{color:#5c5148;font-weight:600;font-size:.94rem;line-height:1.6;}
+.code-modal__explain p code{font-family:var(--mono);font-size:.86em;background:rgba(255,255,255,.6);padding:1px 6px;border-radius:5px;}
+.code-modal__hint{margin-top:12px;font-size:.8rem;font-weight:600;color:#9a8f84;}
+
+/* see it in action (examples) */
+.specimen{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-1);padding:24px 26px 26px;margin:0 0 20px;}
+.specimen__cap{display:inline-block;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:var(--tint);color:var(--deep);padding:7px 16px;border-radius:var(--r-pill);margin-bottom:16px;}
+.specimen__body{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.specimen__io h4{font-weight:800;font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;}
+.specimen__io pre{font-family:var(--font);font-weight:600;font-size:.92rem;line-height:1.5;color:var(--ink-soft);white-space:pre-wrap;overflow-wrap:break-word;background:#FBF5EA;border-radius:16px;padding:16px 18px;}
+.specimen__io:last-child pre{background:var(--tint);color:#7A5200;}
+
+/* runbook */
+.runbook{margin-top:4px;}
+.rb__banner{background:var(--tint);color:#7A5200;font-weight:700;font-size:.95rem;border:2px dashed var(--ac);border-radius:var(--r-md);padding:16px 20px;margin:4px 0 10px;}
+.rb__banner--live{background:var(--mint-tint);color:#0E5A4B;border-color:var(--mint);}
+.rb__prereqs{list-style:none;background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-1);padding:20px 24px;display:flex;flex-direction:column;gap:10px;}
+.rb__prereqs li{position:relative;padding-left:26px;color:var(--ink-soft);font-weight:600;font-size:.95rem;}
+.rb__prereqs li::before{content:"";position:absolute;left:0;top:.42em;width:12px;height:12px;border-radius:50%;background:var(--ac);}
+.rb__steps{list-style:none;counter-reset:step;display:flex;flex-direction:column;gap:18px;margin-bottom:26px;}
+.rb__step{counter-increment:step;position:relative;background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-1);padding:22px 24px 20px 74px;}
+.rb__step::before{content:counter(step);position:absolute;left:20px;top:22px;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:13px;background:var(--ac);color:#FFFDF8;font-weight:800;font-size:1.05rem;box-shadow:0 6px 14px color-mix(in srgb,var(--ac) 38%,transparent);}
+.rb__label{font-weight:800;font-size:1.02rem;letter-spacing:-.01em;margin-bottom:12px;}
+.rb__cmd{background:#38322F;border-radius:16px;padding:16px 18px;overflow-x:auto;margin-bottom:12px;}
+.rb__cmd code{font-family:var(--mono);font-size:.8rem;line-height:1.55;color:#FFF3D9;white-space:pre;}
+.rb__why,.rb__run{display:block;color:var(--ink-soft);font-weight:600;font-size:.92rem;line-height:1.62;margin-top:10px;}
+.rb__why span,.rb__run span{display:inline-block;font-weight:800;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:var(--r-pill);margin-right:9px;vertical-align:baseline;position:relative;top:-1px;}
+.rb__why span{background:var(--tint);color:var(--deep);}
+.rb__run--first span{background:var(--mint-tint);color:var(--mint-deep);}
+.rb__run--again span{background:var(--peri-tint);color:var(--peri-deep);}
+.rb__why code,.rb__note code,.rb__list code,.plate p code,.rb__prereqs code{font-family:var(--mono);font-size:.82em;background:#FBF5EA;border-radius:6px;padding:1px 6px;}
+.rb__io{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:8px 0 20px;}
+.rb__io > div{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-1);padding:8px 24px 20px;}
+.rb__io h3.display{margin-top:16px;}
+.rb__list dt{font-family:var(--mono);font-weight:700;font-size:.84rem;color:var(--deep);background:var(--tint);display:inline-block;padding:3px 10px;border-radius:8px;margin:12px 0 5px;}
+.rb__list dd{color:var(--ink-soft);font-weight:600;font-size:.92rem;}
+.rb__note{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-1);border-left:6px solid var(--ac);padding:16px 20px;margin-bottom:14px;color:var(--ink-soft);font-weight:600;font-size:.95rem;}
+.rb__note strong{color:var(--ink);}
+.rb__note--wire{border-left-color:var(--peri);}
+.rb__script-moved{color:var(--ink-soft);font-weight:600;font-size:.9rem;font-style:italic;margin-top:4px;}
+.rb__video{margin:6px 0 18px;}
+.rb__video video{width:100%;border-radius:var(--r-lg);box-shadow:var(--shadow-1);display:block;}
+.rb__video-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--card);border:2px dashed var(--ac);border-radius:var(--r-lg);padding:44px 24px;text-align:center;}
+.rb__video-empty span{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:var(--ac);color:#FFFDF8;font-size:1.3rem;box-shadow:0 8px 20px color-mix(in srgb,var(--ac) 42%,transparent);}
+.rb__video-empty p{color:var(--ink-soft);font-weight:700;max-width:34ch;}
+.rb__video figcaption{margin-top:10px;text-align:center;color:var(--ink-soft);font-weight:600;font-size:.88rem;}
+
+/* under the hood carousel */
+.uh-deck{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-1);padding:10px 10px 16px;margin-bottom:8px;}
+.uh-viewport{overflow:hidden;border-radius:20px;}
+.uh-track{display:flex;transition:transform .35s ease;}
+.uh-slide{flex:0 0 100%;min-width:100%;padding:24px 26px 20px;}
+.uh-slide__no{display:inline-block;font-weight:800;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;background:var(--tint);color:var(--deep);padding:5px 12px;border-radius:var(--r-pill);}
+.uh-slide h3.display{margin:12px 0 14px;}
+.uh-io dt{font-weight:800;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--deep);margin-top:12px;}
+.uh-io dd{color:var(--ink-soft);font-weight:600;font-size:.94rem;margin-top:3px;}
+.uh-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 14px 0;}
+.uh-btn{font-family:var(--font);font-weight:800;font-size:.88rem;color:var(--deep);background:var(--tint);border:none;border-radius:var(--r-pill);padding:9px 18px;cursor:pointer;transition:background .18s,color .18s,transform .18s;}
+.uh-btn:hover{background:var(--ac);color:#FFFDF8;transform:translateY(-2px);}
+.uh-dots{display:flex;gap:8px;align-items:center;}
+.uh-dot{width:10px;height:10px;border-radius:var(--r-pill);border:none;cursor:pointer;background:var(--line);padding:0;transition:background .18s,width .18s;}
+.uh-dot.is-on{background:var(--ac);width:24px;}
+.uh-sample{display:grid;grid-template-columns:1fr minmax(220px,300px);gap:24px;align-items:start;}
+.uh-sample__shot{margin:0;}
+.uh-sample__shot img{display:block;width:100%;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow-2);}
+.uh-sample__shot figcaption{color:var(--ink-soft);font-weight:700;font-size:.8rem;margin-top:8px;text-align:center;}
+.uh-sample code{background:var(--tint);color:var(--deep);font-family:var(--mono);font-size:.85em;padding:1px 6px;border-radius:6px;}
+
+/* under the hood (fallback string form) */
+.underhood{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-1);padding:2px 22px;}
+.underhood summary{cursor:pointer;font-weight:800;padding:16px 0;}
+.underhood__body{color:var(--ink-soft);font-weight:600;padding:0 0 18px;}
+
+/* prev / next */
+.platenav{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:44px 0 8px;}
+.platenav a{text-decoration:none;font-weight:800;font-size:.95rem;background:var(--card);border:2px solid transparent;border-radius:var(--r-pill);box-shadow:var(--shadow-1);padding:13px 24px;transition:transform .18s,box-shadow .18s,border-color .18s;}
+.platenav a:hover{transform:translateY(-3px);box-shadow:var(--shadow-2);border-color:var(--ac);}
+
+/* footer */
+.footer{margin-top:64px;padding:34px 0 44px;border-top:1px solid var(--line);text-align:center;color:var(--ink-soft);font-weight:600;font-size:.92rem;}
+
+/* ---------- Toolkit landing (toolkit.html) ---------- */
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.path{display:flex;flex-direction:column;gap:8px;background:var(--card);border-radius:var(--r-md);border:2px solid transparent;box-shadow:var(--shadow-1);padding:26px 26px 22px;text-decoration:none;transition:transform .18s,box-shadow .18s,border-color .18s;}
+.path:hover{transform:translateY(-5px);box-shadow:var(--shadow-2);border-color:var(--ac);}
+.path h3.display{font-size:1.3rem;}
+.path p{color:var(--ink-soft);font-weight:600;font-size:.95rem;flex:1;}
+.path__go{font-weight:800;color:var(--deep);}
+.domains{display:flex;flex-direction:column;gap:14px;}
+.domain{display:flex;gap:20px;align-items:center;justify-content:space-between;background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-1);padding:22px 26px;}
+.domain h3.display{font-size:1.2rem;margin-bottom:6px;}
+.domain p{color:var(--ink-soft);font-weight:600;font-size:.94rem;max-width:60ch;}
+.domain__reuse{flex:0 0 auto;text-align:center;background:var(--tint);border-radius:16px;padding:14px 20px;min-width:130px;}
+.domain__reuse b{display:block;font-size:1.8rem;font-weight:800;letter-spacing:-.02em;color:var(--deep);}
+.domain__reuse span{display:block;font-size:.78rem;font-weight:700;color:var(--ink-soft);margin-top:2px;}
+.bignums{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+.bignum{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-1);padding:22px 24px;}
+.bignum b{display:block;font-size:2.4rem;font-weight:800;letter-spacing:-.03em;color:var(--ac);line-height:1;margin-bottom:8px;}
+.bignum span{color:var(--ink-soft);font-weight:600;font-size:.92rem;}
+.term,.tree{background:#38322F;color:#FFF3D9;border-radius:var(--r-md);padding:20px 22px;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.7;white-space:pre;box-shadow:var(--shadow-1);}
+.term .p{color:var(--ac);font-weight:700;}
+.term .c{color:#A99F94;}
+.tree{color:#DDD3C6;font-size:.8rem;line-height:1.6;}
+
+/* ============ Deck (deck.html) ============ */
+body.deck{scroll-snap-type:y mandatory;overflow-y:auto;height:100vh;}
+.deck .slide{position:relative;min-height:100vh;scroll-snap-align:start;display:flex;align-items:center;justify-content:center;padding:6vh 8vw;}
+.deck .slide:nth-child(8n+1){background:#FFF8EE}.deck .slide:nth-child(8n+2){background:#FFF3D9}.deck .slide:nth-child(8n+3){background:#E9ECFF}.deck .slide:nth-child(8n+4){background:#DDF6EF}.deck .slide:nth-child(8n+5){background:#FFE8F1}.deck .slide:nth-child(8n+6){background:#E0F3FC}.deck .slide:nth-child(8n+7){background:#FFEDDE}.deck .slide:nth-child(8n){background:#EFE8FE}
+.deck .slide__inner{max-width:900px;width:100%;}
+.deck .slide__no{position:absolute;top:5vh;left:8vw;font-weight:800;font-size:.9rem;color:var(--ink-soft);background:rgba(255,255,255,.6);padding:6px 14px;border-radius:var(--r-pill);}
+.deck .slide__brand{position:absolute;bottom:5vh;left:8vw;font-weight:800;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+.deck .slide .eyebrow{margin-bottom:18px;}
+.deck .slide h1.display{font-size:clamp(2.4rem,6vw,4.6rem);margin-bottom:20px;}
+.deck .slide h2.display{font-size:clamp(1.8rem,4.4vw,3.2rem);margin-bottom:18px;}
+.deck .slide .lead{font-size:clamp(1.1rem,2vw,1.5rem);max-width:40ch;}
+.deck .slide .beforeafter{margin-top:28px;}
+.deck .hint{position:fixed;bottom:16px;right:18px;z-index:10;font-weight:700;font-size:.78rem;color:var(--ink-soft);background:rgba(255,255,255,.7);padding:8px 14px;border-radius:var(--r-pill);backdrop-filter:blur(6px);}
+
+/* ============ Responsive ============ */
+@media (max-width:860px){
+  .primer__grid{grid-template-columns:1fr;}
+  .beforeafter{grid-template-columns:1fr;}
+  .ba__arrow{transform:rotate(90deg);justify-self:center;padding:0;}
+  .code-modal__grid{grid-template-columns:1fr;}
+  .code-modal__code{max-height:44vh;}
+  .specimen__body{grid-template-columns:1fr;}
+  .rb__io{grid-template-columns:1fr;}
+  .uh-sample{grid-template-columns:1fr;}
+  .uh-sample__shot{max-width:360px;}
+  .paths{grid-template-columns:1fr;}
+  .domain{flex-direction:column;align-items:flex-start;gap:14px;}
+}
+@media (max-width:560px){
+  .masthead__inner{flex-direction:column;align-items:stretch;gap:8px;}
+  .masthead__title{align-self:stretch;font-size:.92rem;line-height:1.2;}
+  .masthead__nav a{padding:7px 13px;font-size:.85rem;}
+  .hero{padding:48px 0 40px;}
+  .stat{min-width:0;flex:1 1 44%;padding:14px 18px 12px;}
+  .stat .num{font-size:1.9rem;}
+  .section{padding:44px 0 6px;}
+  .rcard--toolkit::after{position:static;align-self:flex-start;order:-1;}
+  .plate__top{flex-direction:column;gap:18px;padding:34px 0 4px;}
+  .plate__no{width:92px;height:92px;border-radius:26px;font-size:2.1rem;}
+  .fc-node{flex-wrap:wrap;padding:16px 18px;}
+  .fc-node__peek{margin-left:60px;}
+  .rb__step{padding:66px 20px 18px 20px;}
+  .rb__step::before{left:18px;top:18px;}
+  .code-modal{padding:10px;}
+  .code-modal__panel{padding:20px 16px 18px;max-height:92vh;}
+  .uh-slide{padding:20px 18px 16px;}
+  .uh-nav{padding:12px 6px 0;}
+}
+@supports not (color: color-mix(in srgb, red 50%, blue)){
+  .plate__no{box-shadow:var(--shadow-2);}
+  .rb__step::before{box-shadow:var(--shadow-1);}
+  .rb__video-empty span{box-shadow:var(--shadow-1);}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  .rcard,.rcard__tag,.fc-node,.fc-node__peek,.platenav a,.uh-btn,.uh-track,.code-modal__x{transition:none;}
+  .rcard:hover,.fc-node--live:hover,.platenav a:hover{transform:none;}
+}
+
+</style>
+</head>
+<body class="plate-shell s5">
+
+<header class="masthead"><div class="wrap masthead__inner">
+  <div class="masthead__title"><b>◑</b> Field Guide to Software QA Agents</div>
+  <nav class="masthead__nav">
+    <a href="https://akc031185.github.io/qa-agents/index.html">Contents</a>
+    <a href="https://akc031185.github.io/qa-agents/toolkit.html">Toolkit</a>
+    <a href="https://akc031185.github.io/qa-agents/guides.html">Guides</a>
+    <a href="https://akc031185.github.io/qa-agents/deck.html">Slides</a>
+  </nav>
+</div></header>
+<main class="wrap wrap--article">
+  <article class="plate">
+    <div class="plate__top">
+      <div class="plate__no">20<small>Agent</small></div>
+      <div class="plate__title">
+        <div class="plate__cat"><span class="chip ">Grading the AI assistant&#39;s answers</span></div>
+        <h1>The Model Judge</h1>
+        <p class="lead">Benchmarks multiple LLMs on one shared prompt set, scores each answer with an LLM-as-judge rubric, and ranks them to name a winner.</p>
+        <p class="kicker">Source file: model-comparison-agent.ts</p>
+      </div>
+    </div>
+
+    <p>Any assistant can be backed by several candidate models, and they don&#39;t score equally. This agent runs one fixed prompt set through each model, scores every response on a shared rubric, and lays the results side by side so the model choice rests on evidence, not preference.</p>
+
+    <h2 class="display">Why this exists</h2>
+    <div class="beforeafter">
+      <div class="ba ba--before"><div class="ba__label">The chore it removes</div><p>Benchmarking models by hand means opening each one, pasting the same prompt, copying the answer into a spreadsheet, and repeating that across dozens of prompts and five or six models — then eyeballing accuracy, clarity, and hallucination with no consistent scale. It takes days, and one tired reviewer is not a reproducible scoreboard.</p></div>
+      <div class="ba__arrow">→</div>
+      <div class="ba ba--after"><div class="ba__label">What you get instead</div><p>Every model answers every prompt automatically, each response is scored on the same rubric, and you get a ranked scoreboard with a named winner, a pass rate, and a recommendation — in one run.</p></div>
+    </div>
+    <p>The backing model decides whether the assistant ships accurate answers or confident hallucinations, so the choice needs a benchmark, not a hunch.</p>
+
+    <h2 class="display">How it works</h2>
+    <p class="flow-lead">Follow the flow — <strong>click any step to see the exact code behind it.</strong></p>
+    <div class="flowchart">
+      <button class="fc-node fc-node--live" data-fc="0" type="button">
+        <span class="fc-node__n">01</span>
+        <span class="fc-node__body">
+          <span class="fc-node__t">Resolves the model set to benchmark: named in-house models from <code>APP_MODELS</code>, a default pair when none are named, plus enabled <code>EXTERNAL_MODELS</code> (Gemini, Claude) when <code>--include-external</code> is set. Throws below two.</span>
+          <span class="fc-node__fn">resolveModels()</span>
+        </span>
+        <span class="fc-node__peek">view code →</span>
+      </button>
+      <div class="fc-arrow" aria-hidden="true">↓</div>
+      <button class="fc-node fc-node--live" data-fc="1" type="button">
+        <span class="fc-node__n">02</span>
+        <span class="fc-node__body">
+          <span class="fc-node__t">Sends the identical prompt to each model and captures the response text plus latency, before any scoring runs.</span>
+          <span class="fc-node__fn">evaluatePromptWithModel()</span>
+        </span>
+        <span class="fc-node__peek">view code →</span>
+      </button>
+      <div class="fc-arrow" aria-hidden="true">↓</div>
+      <button class="fc-node fc-node--live" data-fc="2" type="button">
+        <span class="fc-node__n">03</span>
+        <span class="fc-node__body">
+          <span class="fc-node__t">Scores each response with an LLM-as-judge (<code>gpt4omini</code>) on six rubric dimensions, 1-10 each, returned as strict JSON.</span>
+          <span class="fc-node__fn">evaluateRubricDimensions()</span>
+        </span>
+        <span class="fc-node__peek">view code →</span>
+      </button>
+      <div class="fc-arrow" aria-hidden="true">↓</div>
+      <button class="fc-node fc-node--live" data-fc="3" type="button">
+        <span class="fc-node__n">04</span>
+        <span class="fc-node__body">
+          <span class="fc-node__t">After the full matrix runs, aggregates per model: mean aggregate score, PASS count, pass rate, and mean latency.</span>
+          <span class="fc-node__fn">buildModelSummaries()</span>
+        </span>
+        <span class="fc-node__peek">view code →</span>
+      </button>
+      <div class="fc-arrow" aria-hidden="true">↓</div>
+      <button class="fc-node fc-node--live" data-fc="4" type="button">
+        <span class="fc-node__n">05</span>
+        <span class="fc-node__body">
+          <span class="fc-node__t">Ranks models by mean aggregate, names a winner, and writes a recommendation calibrated by the top-to-bottom score gap (&lt; 0.05 is a tie, decide on latency and cost).</span>
+          <span class="fc-node__fn">buildRecommendation()</span>
+        </span>
+        <span class="fc-node__peek">view code →</span>
+      </button>
+    </div>
+    <div class="code-modal" id="codeModal" hidden>
+      <div class="code-modal__backdrop" data-close></div>
+      <div class="code-modal__panel" role="dialog" aria-modal="true" aria-labelledby="cmFn">
+        <button class="code-modal__x" data-close aria-label="Close">✕</button>
+        <div class="code-modal__grid">
+          <div class="code-modal__codecol">
+            <div class="code-modal__cap"><code id="cmFn"></code></div>
+            <pre class="code-modal__code"><code id="cmCode"></code></pre>
+          </div>
+          <aside class="code-modal__explain">
+            <h4>What this step does</h4>
+            <p id="cmExplain"></p>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <script type="application/json" id="fcData">[{"fn":"resolveModels()","explain":"Resolution is **precedence-ordered**: an explicitly requested id is looked up in `APP_MODELS` first and only falls through to `EXTERNAL_MODELS` if it isn't an in-house model — and an external match is dropped unless `external.enabled`, so a disabled provider never enters the run. With no `input.models` it defaults to the `gpt4o`/`gpt4omini` pair; `--include-external` then appends every external that is enabled, not `onDemand`, and not already present (the dedupe guard stops a requested id being added twice). The real guard is **`models.length \u003c 2`**: a comparison needs at least two contestants, so a typo'd single id or an all-disabled external set fails fast instead of producing a meaningless one-model ranking.","code":"private resolveModels(input: ComparisonInput): ModelDef[] {\n  let models: ModelDef[] = [];\n\n  if (input.models && input.models.length > 0) {\n    for (const modelId of input.models) {\n      // In-house registry is checked FIRST — a requested id is only treated as external if it isn't an app model.\n      const inHouse = APP_MODELS.find(m => m.id === modelId);\n      if (inHouse) { models.push(inHouse); continue; }\n      // Fall-through: accept an external id only if that provider is enabled; a disabled one is silently skipped.\n      const external = EXTERNAL_MODELS.find(m => m.id === modelId);\n      if (external && external.enabled) { models.push(external); continue; }\n    }\n  } else {\n    // Default: the two standard in-house brains\n    models = APP_MODELS.filter(m => ['gpt4o', 'gpt4omini'].includes(m.id));\n  }\n\n  if (input.includeExternal) {\n    for (const ext of EXTERNAL_MODELS) {\n      // Append benchmarks: enabled, not on-demand (pay-per-call), and not already present (dedupe guard).\n      if (ext.enabled && !ext.onDemand && !models.find(m => m.id === ext.id)) {\n        models.push(ext);\n      }\n    }\n  }\n  // Real guard: a comparison needs at least 2 contestants, so a typo'd id or all-disabled set fails fast.\n  if (models.length \u003c 2) {\n    throw new Error('Need at least 2 models for comparison.');\n  }\n  return models;\n}"},{"fn":"evaluatePromptWithModel()","explain":"Provider-routed dispatch: `provider === 'app'` goes through the in-house chat client with a generous `timeout: 180000` (3 min) — a cold model shouldn't false-fail on latency alone, since a premature timeout would register as a failed answer rather than a slow one. The key design choice is that **latency is captured as a first-class result** (`responseTimeMs`) right beside the answer text and before any scoring runs, so a model that scores well but answers slowly stays visible in the ranking. The `gemini` and `claude` branches hit their own direct-API helpers that return the same `{answer, timeMs}` shape, keeping downstream scoring provider-agnostic; only these three providers ever arrive here because `resolveModels` already filtered the set.","code":"private async evaluatePromptWithModel(\n  promptId: string, prompt: string, model: ModelDef\n): Promise\u003cPromptModelResult> {\n  let response: string;\n  let responseTimeMs: number;\n\n  if (model.provider === 'app') {\n    // In-house client — 180s timeout: a cold model shouldn't false-fail on latency alone.\n    const client = createAppClient({ model: model.id, timeout: 180000 });\n    const chatResult = await client.chat(prompt);\n    response = chatResult.response.answer;\n    // messageResponseTime is the model's real latency, captured as a first-class metric beside the answer.\n    responseTimeMs = chatResult.telemetry.messageResponseTime;\n  } else if (model.provider === 'gemini') {\n    // External providers: direct API helpers return the same {answer, timeMs} shape so scoring stays provider-agnostic.\n    const result = await this.callGeminiDirect(prompt);\n    response = result.answer; responseTimeMs = result.timeMs;\n  } else if (model.provider === 'claude') {\n    const result = await this.callClaudeDirect(prompt);\n    response = result.answer; responseTimeMs = result.timeMs;\n  }\n  // ... scoring happens next (see evaluateRubricDimensions)\n  return { promptId, model: model.id, response, responseTimeMs /* , ... */ } as PromptModelResult;\n}"},{"fn":"evaluateRubricDimensions()","explain":"This is the **LLM-as-judge** core: `gpt4omini` scores the answer 1-10 on six dimensions, and the prompt hard-requires JSON-only output so the reply can be parsed. `judgeAnswer.match(/\\{[^}]+\\}/)` extracts the first `{...}` block — a defensive guard against a judge that wraps its JSON in prose despite the instruction (a common LLM quirk), safe only because the flat rubric object has no nested braces for the non-greedy `[^}]+` to trip on. Each raw score is **clamped to 1-10** with `|| 5` filling any missing dimension with a neutral value, so a partial judge reply degrades rather than crashes; scores normalize to 0-1 and each is gated at `>= 0.70` — meaning `passed` is per-dimension, while `averageNormalized` is the single aggregate the ranking ultimately sorts on.","code":"private async evaluateRubricDimensions(prompt: string, response: string) {\n  // JSON-mode by instruction: the judge is told to respond with ONLY a JSON object so the reply is parseable.\n  const judgePrompt = `You are an evaluation judge. Score the following AI\nresponse on these 6 dimensions using a scale of 1-10.\n\nUSER PROMPT: ${prompt}\nAI RESPONSE: ${response}\n\n1. accuracy  2. completeness  3. clarity_structure\n4. handling_ambiguity  5. hallucination_resistance  6. formatting_fidelity\n\nRespond ONLY with a JSON object, no other text.`;\n\n  // A cheap, fixed judge model (gpt4omini) scores every answer — the SAME judge keeps scores comparable across models.\n  const judgeClient = createAppClient({ model: 'gpt4omini' });\n  const judgeAnswer = (await judgeClient.chat(judgePrompt)).response.answer;\n  // Extract the first {...} block — defends against a judge that wraps its JSON in prose (flat object only, no nesting).\n  const rawScores = JSON.parse(judgeAnswer.match(/\\{[^}]+\\}/)[0]);\n\n  const dimensionScores = dimensions.map(dim => {\n    // Clamp to 1-10 and default any missing dimension to 5 (neutral) — a partial judge reply degrades, never crashes.\n    const rawScore = Math.min(10, Math.max(1, rawScores[dim] || 5));\n    const normalizedScore = Math.round((rawScore / 10) * 1000) / 1000;\n    // Per-dimension PASS gate at 0.70; averageNormalized (below) is the aggregate the ranking actually sorts on.\n    return { dimension: dim, rawScore, normalizedScore, passed: normalizedScore >= 0.70 };\n  });\n  const averageNormalized = /* mean of the 6 normalizedScore values */ 0;\n  return { dimensions: dimensionScores, averageNormalized };\n}"},{"fn":"buildModelSummaries()","explain":"Per-model roll-up over the full matrix, where the **`!r.error` filter is load-bearing**: errored responses are excluded from every average, so a model that timed out on three prompts isn't dragged down by counting those as zeros — they simply don't count toward `total`. `passCount` tallies the `verdict === 'PASS'` field (not the raw score), and both `avgAggregate` and `avgResponseTimeMs` are guarded by `total > 0` to dodge a divide-by-zero when every prompt for a model errored. `passRate` is rendered as a rounded percentage **string** (`'82%'`) purely for display, while `avgAggregate` stays a 3-decimal number — the ranking sorts on the number, never the string.","code":"private buildModelSummaries(models: ModelDef[], results: PromptModelResult[]): ModelSummary[] {\n  return models.map(model => {\n    // !r.error is load-bearing: errored responses are dropped from every average, not counted as zeros.\n    const modelResults = results.filter(r => r.model === model.id && !r.error);\n    const passCount = modelResults.filter(r => r.verdict === 'PASS').length;\n    const total = modelResults.length;\n\n    // total>0 guards divide-by-zero when every prompt for this model errored out.\n    const avgAggregate = total > 0\n      ? Math.round((modelResults.reduce((s, r) => s + r.aggregateScore, 0) / total) * 1000) / 1000\n      : 0;\n    const avgResponseTimeMs = total > 0\n      ? Math.round(modelResults.reduce((s, r) => s + r.responseTimeMs, 0) / total)\n      : 0;\n\n    // passRate is a display string (e.g. \"82%\"); the ranking sorts on avgAggregate (a number), not this.\n    return { model: model.id, provider: model.provider, totalPrompts: total,\n             passCount, avgAggregate, avgResponseTimeMs,\n             passRate: total > 0 ? `${Math.round((passCount / total) * 100)}%` : '0%' };\n  });\n}"},{"fn":"buildRecommendation()","explain":"The recommendation is calibrated by the **score gap**, not the raw winner: `sorted` arrives ranked by `avgAggregate` descending, so `sorted[0]` is best and `sorted[sorted.length - 1]` worst, and the gap between them is bucketed — **`\u003c 0.05`** means effectively tied, flipping the advice to 'choose on latency and cost'; **`\u003c 0.15`** is a moderate trade-off; anything larger is a clear win worth acting on. These thresholds exist because a rubric-scored aggregate carries noise, so a 0.02 lead is not a real difference. It then re-sorts a **copy** (`[...sorted]`) by `avgResponseTimeMs` and, if the fastest model isn't the winner, appends that fact — deliberately surfacing the quality-vs-speed tension rather than hiding it behind the top score.","code":"private buildRecommendation(sorted: ModelSummary[]): string {\n  // sorted is already ranked by avgAggregate desc: [0] is the best model, the last entry is the worst.\n  const best = sorted[0];\n  const worst = sorted[sorted.length - 1];\n\n  let rec = `Winner: ${best.model} (${best.provider}) with aggregate score ` +\n    `${best.avgAggregate.toFixed(3)} and ${best.passRate} pass rate.`;\n\n  if (sorted.length > 1) {\n    // Bucket the top-to-bottom gap: a rubric aggregate is noisy, so a tiny lead isn't a real difference.\n    const gap = best.avgAggregate - worst.avgAggregate;\n    if (gap \u003c 0.05) rec += ' Models perform similarly — choose based on latency and cost.';\n    else if (gap \u003c 0.15) rec += ' Moderate performance difference — consider the trade-off.';\n    else rec += ' Significant performance gap — strongly recommend the top model.';\n  }\n\n  // Re-sort a COPY by latency; if the fastest model isn't the winner, surface the quality-vs-speed trade-off.\n  const fastest = [...sorted].sort((a, b) => a.avgResponseTimeMs - b.avgResponseTimeMs)[0];\n  if (fastest.model !== best.model) rec += ` Fastest: ${fastest.model} (${fastest.avgResponseTimeMs}ms avg).`;\n  return rec;\n}"}]</script>
+
+    <h2 class="display">See it in action</h2>
+    
+    <figure class="specimen">
+      <figcaption class="specimen__cap">Two in-house models, head to head</figcaption>
+      <div class="specimen__body">
+        <div class="specimen__io"><h4>What goes in</h4><pre>A 40-prompt support dataset and two in-house models, `Brain-Fast` and `Brain-Deep`.</pre></div>
+        <div class="specimen__io"><h4>What comes out</h4><pre>Scoreboard: Brain-Deep wins at `0.87` aggregate and an 82% pass rate versus Brain-Fast&#39;s `0.79`. Gap &gt; 0.15, so the recommendation reads &#39;Significant gap — strongly recommend Brain-Deep,&#39; with a per-prompt score sheet attached.</pre></div>
+      </div>
+    </figure>
+
+    <figure class="specimen">
+      <figcaption class="specimen__cap">Adding external models as a benchmark</figcaption>
+      <div class="specimen__body">
+        <div class="specimen__io"><h4>What goes in</h4><pre>The same 40 prompts with `--include-external`, benchmarking the in-house model against two well-known external ones.</pre></div>
+        <div class="specimen__io"><h4>What comes out</h4><pre>A three-way ranking where the in-house model lands second, 0.03 behind the leader. Gap &lt; 0.05 triggers &#39;Models perform similarly — choose based on latency and cost,&#39; and the in-house model is flagged fastest at 2,100ms avg.</pre></div>
+      </div>
+    </figure>
+
+    <figure class="specimen">
+      <figcaption class="specimen__cap">A `--limit 5` pipeline smoke test</figcaption>
+      <div class="specimen__body">
+        <div class="specimen__io"><h4>What goes in</h4><pre>First 5 prompts across three models to validate wiring before a full run.</pre></div>
+        <div class="specimen__io"><h4>What comes out</h4><pre>A fast mini-report confirming all three models answered, with early scores and latencies, so the dataset, API reachability, and scoring service are all verified before committing to the full 40-prompt run.</pre></div>
+      </div>
+    </figure>
+
+    <h2 class="display">Run it &amp; wire it in</h2>
+    <section class="runbook">
+    <div class="rb__banner rb__banner--ref">
+      This was an internal tool: the steps are real, but running it needs access to the system it targets (your tracker, the app’s API, the designs). Treat it as a faithful how-it-ran guide.
+    </div>
+    <h3 class="display">Before you start</h3>
+    <ul class="rb__prereqs"><li>Node &gt;= 18 and a terminal (macOS/Linux shell or Windows PowerShell).</li><li>The assistant API&#39;s base URL and access token, so the agent can issue real prompts.</li><li>A golden dataset JSON — the file The Answer Grader&#39;s convert step emits, or any dataset in that shape.</li><li>The toolkit&#39;s local scoring service running, so each response gets a privacy/safety and quality check.</li><li>(Optional) <code>GOOGLE_API_KEY</code> and/or <code>ANTHROPIC_API_KEY</code> to enable Gemini and Claude as external benchmarks.</li></ul>
+
+    <h3 class="display">Step by step</h3>
+    <ol class="rb__steps">
+      <li class="rb__step">
+        <div class="rb__label">Install Node.js — the runtime for the agent.</div>
+        <pre class="rb__cmd"><code># macOS (with Homebrew):
+brew install node
+
+# or download the LTS installer from nodejs.org, then check it worked:
+node -v   # should print v18 or higher</code></pre>
+        <div class="rb__why"><span>Why</span> The agent is a TypeScript program executed by Node. One-time install per machine.</div>
+        <div class="rb__run rb__run--first"><span>First run</span> Needed only the first time on a new machine.</div>
+        
+      </li>
+      <li class="rb__step">
+        <div class="rb__label">Clone the agent code, install dependencies, and start the local scoring service.</div>
+        <pre class="rb__cmd"><code>cd path/to/the-agents
+npm install
+
+# one-time: install the scoring service&#39;s own dependencies
+npm run eval:service:install
+
+# then start it (leave this running in its own terminal tab)
+npm run eval:service:start</code></pre>
+        <div class="rb__why"><span>Why</span> <code>npm install</code> pulls the xlsx writer and the model clients. The scoring service is a separate process that runs the privacy/safety and quality checks — it must be listening before a comparison runs.</div>
+        <div class="rb__run rb__run--first"><span>First run</span> Installs everything and starts the service listening locally.</div>
+        <div class="rb__run rb__run--again"><span>Re-run</span> Leave the service up across comparisons — no restart needed per run.</div>
+      </li>
+      <li class="rb__step">
+        <div class="rb__label">Point it at the assistant and, optionally, enable external benchmarks (env vars).</div>
+        <pre class="rb__cmd"><code>export APP_API_URL=https://your-assistant-host.example.com
+export APP_API_TOKEN=your-access-token
+export APP_MODEL=gpt4o
+export GOOGLE_API_KEY=your-gemini-key       # optional — enables Gemini as a benchmark
+export ANTHROPIC_API_KEY=your-claude-key    # optional — enables Claude as a benchmark</code></pre>
+        <div class="rb__why"><span>Why</span> Read at startup: which assistant to call, the token that authorizes it, and which external providers are available. Nothing is hard-coded — swap these to retarget environments.</div>
+        
+        
+      </li>
+      <li class="rb__step">
+        <div class="rb__label">Run a <code>--limit 5</code> smoke test, then the full comparison.</div>
+        <pre class="rb__cmd"><code># quick check — 5 questions, no outside brains, to confirm the pipeline works
+npm run eval:compare -- --limit 5
+
+# full run — the assistant&#39;s own brains plus Gemini and Claude as benchmarks
+npm run eval:compare -- --include-external</code></pre>
+        <div class="rb__why"><span>Why</span> The limited run verifies the wiring — dataset found, assistant reachable, scoring service up — before spending time and API cost on the full set. <code>--include-external</code> adds Gemini and Claude to the matrix.</div>
+        <div class="rb__run rb__run--first"><span>First run</span> Runs the full prompt matrix, dual-scores each response, and ranks the models.</div>
+        <div class="rb__run rb__run--again"><span>Re-run</span> Every run is independent — nothing carries over. Re-run any time you need a current scoreboard, e.g. after a model upgrade.</div>
+      </li>
+      <li class="rb__step">
+        <div class="rb__label">Open the scoreboard.</div>
+        <pre class="rb__cmd"><code>open outputs/eval/comparisons/model-comparison-&lt;timestamp&gt;.xlsx
+# and the same data as JSON, for feeding into another tool:
+open outputs/eval/comparisons/model-comparison-&lt;timestamp&gt;.json</code></pre>
+        <div class="rb__why"><span>Why</span> The <code>.xlsx</code> is the shareable artifact — Model Summary, per-prompt comparison, raw scores, and a latency sheet. The <code>.json</code> is the same data for programmatic consumption.</div>
+        
+        
+      </li>
+    </ol>
+
+    <div class="rb__io grid cols-2">
+      <div><h3 class="display">What you give it</h3><dl class="rb__list"><dt>--models &lt;list&gt;</dt><dd>Comma-separated in-house model ids to include (default: the standard <code>gpt4o</code>/<code>gpt4omini</code> pair).</dd><dt>--include-external</dt><dd>Adds enabled external models (Gemini, and Claude when requested by id) as benchmarks.</dd><dt>--limit &lt;n&gt;</dt><dd>Run only the first N prompts — a smoke test.</dd><dt>--dataset &lt;path&gt;</dt><dd>Which golden dataset to use; without it, the agent auto-selects the most recently generated one.</dd></dl></div>
+      <div><h3 class="display">What comes back</h3><dl class="rb__list"><dt>model-comparison-&lt;timestamp&gt;.xlsx</dt><dd>A multi-sheet scoreboard — model summary, per-prompt comparison, raw dimension scores, and latencies.</dd><dt>model-comparison-&lt;timestamp&gt;.json</dt><dd>The same comparison, machine-readable.</dd><dt>model-comparison-&lt;timestamp&gt;.docx (optional)</dt><dd>A cover-page report naming the winner, for sharing outside the team.</dd></dl></div>
+    </div>
+
+    <div class="rb__note"><strong>Running it again.</strong> No incremental mode — every run is a fresh, timestamped comparison. Re-run whenever you need a current scoreboard, e.g. right after a model upgrade or when a new external model becomes available.</div>
+    <div class="rb__note rb__note--wire"><strong>Plug it into your stack.</strong> The winner and recommendation are the evidence for choosing the backing model. Wire a nightly <code>--limit 5 --include-external</code> run into CI as a lightweight regression check that the chosen model hasn&#39;t silently degraded.</div>
+    <h3 class="display">Watch it run</h3>
+    <figure class="rb__video">
+      <div class="rb__video-empty"><span>▶</span><p>Walkthrough video coming. Recording script is written and ready.</p></div>
+      <figcaption>3-4 min screencast: run a head-to-head model comparison and watch the ranked scoreboard build.</figcaption>
+    </figure>
+    <p class="rb__script-moved">The shot-by-shot recording script is kept internally (in <code>_internal/recording-scripts.md</code>), not on this page.</p></section>
+
+    <h2 class="display">Under the hood — for the curious</h2>
+    <p class="flow-lead">A slide for each moving part. Slide back and forth.</p>
+    <section class="uh-deck" data-uh-deck>
+      <div class="uh-viewport"><div class="uh-track">
+      <article class="uh-slide" data-uh="0">
+        <div class="uh-slide__no">1 / 6</div>
+        <h3 class="display">Resolves the model set</h3>
+        <dl class="uh-io">
+          <dt>When it runs</dt><dd>First, before any prompt is sent.</dd>
+          <dt>Takes in</dt><dd>Requested model ids, plus the <code>--include-external</code> flag.</dd>
+          <dt>Shows out</dt><dd>A validated <code>ModelDef[]</code> of at least two models — in-house registry entries plus enabled external ones (Gemini, Claude) when requested.</dd>
+        </dl>
+      </article>
+      <article class="uh-slide" data-uh="1">
+        <div class="uh-slide__no">2 / 6</div>
+        <h3 class="display">Runs the prompt matrix</h3>
+        <dl class="uh-io">
+          <dt>When it runs</dt><dd>Once per prompt, per model.</dd>
+          <dt>Takes in</dt><dd>One shared prompt from the dataset.</dd>
+          <dt>Shows out</dt><dd>Response text and latency from each model, via the in-house <code>app</code> client or the external provider APIs.</dd>
+        </dl>
+      </article>
+      <article class="uh-slide" data-uh="2">
+        <div class="uh-slide__no">3 / 6</div>
+        <h3 class="display">Dual-scores each response</h3>
+        <dl class="uh-io">
+          <dt>When it runs</dt><dd>Immediately after each response returns.</dd>
+          <dt>Takes in</dt><dd>The prompt and the response.</dd>
+          <dt>Shows out</dt><dd>A privacy/safety gate result from the checker service, plus a 1-10 six-dimension rubric score from the LLM-as-judge.</dd>
+        </dl>
+      </article>
+      <article class="uh-slide" data-uh="3">
+        <div class="uh-slide__no">4 / 6</div>
+        <h3 class="display">Combines into a verdict</h3>
+        <dl class="uh-io">
+          <dt>When it runs</dt><dd>Once both scores exist.</dd>
+          <dt>Takes in</dt><dd>The gate result and the six rubric scores.</dd>
+          <dt>Shows out</dt><dd>One aggregate score and a PASS / WARNING / FAIL verdict for that response.</dd>
+        </dl>
+      </article>
+      <article class="uh-slide" data-uh="4">
+        <div class="uh-slide__no">5 / 6</div>
+        <h3 class="display">Aggregates the scoreboard</h3>
+        <dl class="uh-io">
+          <dt>When it runs</dt><dd>After the full matrix completes.</dd>
+          <dt>Takes in</dt><dd>Every scored response across all models.</dd>
+          <dt>Shows out</dt><dd>Per-model means, a ranking, and a gap-calibrated recommendation naming the winner.</dd>
+        </dl>
+      </article>
+      <article class="uh-slide" data-uh="5">
+        <div class="uh-slide__no">6 / 6</div>
+        <h3 class="display">Writes the artifacts</h3>
+        <dl class="uh-io">
+          <dt>When it runs</dt><dd>Last, once the scoreboard is final.</dd>
+          <dt>Takes in</dt><dd>The finished comparison.</dd>
+          <dt>Shows out</dt><dd>A multi-sheet <code>.xlsx</code>, a <code>.json</code> data file, and an optional <code>.docx</code> cover report.</dd>
+        </dl>
+      </article></div></div>
+      <div class="uh-nav">
+        <button class="uh-btn" data-uh-prev aria-label="Previous">‹ Back</button>
+        <span class="uh-dots"><button class="uh-dot is-on" data-uh-dot="0" aria-label="Slide 1"></button><button class="uh-dot" data-uh-dot="1" aria-label="Slide 2"></button><button class="uh-dot" data-uh-dot="2" aria-label="Slide 3"></button><button class="uh-dot" data-uh-dot="3" aria-label="Slide 4"></button><button class="uh-dot" data-uh-dot="4" aria-label="Slide 5"></button><button class="uh-dot" data-uh-dot="5" aria-label="Slide 6"></button></span>
+        <button class="uh-btn" data-uh-next aria-label="Next">Next ›</button>
+      </div>
+    </section>
+
+    <nav class="platenav">
+      <a href="https://akc031185.github.io/qa-agents/agents/the-phone-tester.html">← The Phone Tester</a>
+      <a href="https://akc031185.github.io/qa-agents/agents/the-answer-grader.html">The Answer Grader →</a>
+    </nav>
+  </article>
+</main>
+<script>
+(function(){
+  // --- code preview modal (flowchart) ---
+  var modal = document.getElementById('codeModal');
+  var dataEl = document.getElementById('fcData');
+  if (modal && dataEl) {
+    var data = JSON.parse(dataEl.textContent);
+    var cmFn = document.getElementById('cmFn'), cmCode = document.getElementById('cmCode'), cmExplain = document.getElementById('cmExplain');
+    function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function open(i){ var d = data[i]; if(!d) return; cmFn.textContent = d.fn || 'code'; cmCode.textContent = d.code || ''; cmExplain.innerHTML = esc(d.explain || '').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); modal.hidden = false; document.body.style.overflow='hidden'; }
+    function close(){ modal.hidden = true; document.body.style.overflow=''; }
+    document.querySelectorAll('.fc-node--live').forEach(function(n){ n.addEventListener('click', function(){ open(+n.getAttribute('data-fc')); }); });
+    modal.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', close); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !modal.hidden) close(); });
+  }
+  // --- under-the-hood carousel ---
+  var deck = document.querySelector('[data-uh-deck]');
+  if (deck) {
+    var track = deck.querySelector('.uh-track');
+    var slides = deck.querySelectorAll('.uh-slide');
+    var dots = deck.querySelectorAll('.uh-dot');
+    var i = 0;
+    function go(n){ i = Math.max(0, Math.min(slides.length-1, n)); track.style.transform = 'translateX(' + (-i*100) + '%)'; dots.forEach(function(d,j){ d.classList.toggle('is-on', j===i); }); }
+    deck.querySelector('[data-uh-prev]').addEventListener('click', function(){ go(i-1); });
+    deck.querySelector('[data-uh-next]').addEventListener('click', function(){ go(i+1); });
+    dots.forEach(function(d,j){ d.addEventListener('click', function(){ go(j); }); });
+  }
+})();
+</script>
+</body></html>
